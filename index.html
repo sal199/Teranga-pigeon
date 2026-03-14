@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>La Colombière — Boutique de Pigeons</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --warm-white: #fdfaf5;
+      --clay: #b8704a;
+      --terracotta: #c96b3f;
+      --deep-brown: #2c1a0e;
+      --mid-brown: #6b3f1f;
+      --sage: #7a8c6e;
+      --gold: #d4a843;
+      --shadow: rgba(44,26,14,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background: var(--cream);
+      color: var(--deep-brown);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(245,240,232,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(180,130,80,0.2);
+      transition: all 0.3s ease;
+    }
+
+    nav.scrolled {
+      padding: 0.8rem 3rem;
+      box-shadow: 0 4px 30px var(--shadow);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--deep-brown);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nav-logo .pigeon-icon { font-size: 1.8rem; }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid-brown);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--terracotta); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .cart-btn {
+      position: relative;
+      background: var(--deep-brown);
+      color: var(--cream);
+      border: none;
+      padding: 0.6rem 1.4rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cart-btn:hover { background: var(--terracotta); }
+
+    .cart-count {
+      background: var(--gold);
+      color: var(--deep-brown);
+      border-radius: 50%;
+      width: 18px; height: 18px;
+      font-size: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 0.3rem;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 24px; height: 2px;
+      background: var(--deep-brown);
+      transition: all 0.3s;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding-top: 5rem;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      padding: 4rem 3rem 4rem 3rem;
+      max-width: 600px;
+      margin-left: auto;
+      animation: fadeInLeft 1s ease forwards;
+    }
+
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      display: block;
+      width: 40px; height: 1px;
+      background: var(--clay);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 5vw, 5.5rem);
+      line-height: 1.05;
+      color: var(--deep-brown);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--terracotta);
+    }
+
+    .hero-desc {
+      font-size: 1.15rem;
+      line-height: 1.8;
+      color: var(--mid-brown);
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+      max-width: 440px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--deep-brown);
+      color: var(--cream);
+      padding: 1rem 2.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 2px solid var(--deep-brown);
+      transition: all 0.3s;
+      display: inline-block;
+    }
+
+    .btn-primary:hover {
+      background: var(--terracotta);
+      border-color: var(--terracotta);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--deep-brown);
+      padding: 1rem 2.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 2px solid var(--deep-brown);
+      transition: all 0.3s;
+      display: inline-block;
+    }
+
+    .btn-secondary:hover {
+      background: var(--deep-brown);
+      color: var(--cream);
+    }
+
+    .hero-visual {
+      height: 100vh;
+      position: relative;
+      background: var(--deep-brown);
+      overflow: hidden;
+      animation: fadeIn 1.2s ease forwards;
+    }
+
+    .hero-visual-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    /* SVG PIGEON ILLUSTRATION */
+    .pigeon-svg {
+      width: 280px;
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .hero-badge {
+      background: rgba(212,168,67,0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      padding: 0.5rem 1.2rem;
+      text-transform: uppercase;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      padding: 2rem 3rem;
+      background: rgba(255,255,255,0.03);
+      border-top: 1px solid rgba(212,168,67,0.2);
+      width: 100%;
+      justify-content: center;
+    }
+
+    .stat { text-align: center; }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--gold);
+      display: block;
+    }
+
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: rgba(212,168,67,0.6);
+      text-transform: uppercase;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-section {
+      background: var(--terracotta);
+      padding: 1rem 0;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 20s linear infinite;
+      white-space: nowrap;
+      min-width: max-content;
+    }
+
+    .marquee-item {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.9);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .marquee-item::after {
+      content: '◆';
+      color: rgba(245,240,232,0.4);
+    }
+
+    /* ── SECTIONS ── */
+    .section {
+      padding: 7rem 3rem;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      color: var(--deep-brown);
+      line-height: 1.2;
+    }
+
+    .section-title em { font-style: italic; color: var(--terracotta); }
+
+    /* ── CATEGORIES ── */
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .category-card {
+      background: var(--warm-white);
+      border: 1px solid rgba(180,130,80,0.15);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .category-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 3px;
+      background: var(--terracotta);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .category-card:hover::before { transform: scaleX(1); }
+
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px var(--shadow);
+    }
+
+    .category-icon { font-size: 3rem; margin-bottom: 1rem; display: block; }
+
+    .category-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--deep-brown);
+      margin-bottom: 0.4rem;
+    }
+
+    .category-count {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--clay);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── PRODUCTS ── */
+    .products-section { background: var(--warm-white); }
+
+    .products-filters {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.5rem 1.4rem;
+      border: 1.5px solid rgba(180,130,80,0.35);
+      background: transparent;
+      color: var(--mid-brown);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--deep-brown);
+      color: var(--cream);
+      border-color: var(--deep-brown);
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .product-card {
+      background: var(--cream);
+      border: 1px solid rgba(180,130,80,0.12);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .product-card:hover {
+      box-shadow: 0 16px 50px var(--shadow);
+      transform: translateY(-5px);
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      z-index: 2;
+    }
+
+    .badge-new { background: var(--sage); color: white; }
+    .badge-promo { background: var(--terracotta); color: white; }
+    .badge-rare { background: var(--gold); color: var(--deep-brown); }
+
+    .product-img {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      background: linear-gradient(135deg, rgba(180,130,80,0.08) 0%, rgba(180,130,80,0.02) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-img::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, rgba(44,26,14,0.05));
+    }
+
+    .product-info { padding: 1.5rem; }
+
+    .product-breed {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 0.4rem;
+    }
+
+    .product-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--deep-brown);
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+
+    .product-desc {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--mid-brown);
+      font-weight: 300;
+      margin-bottom: 1.2rem;
+    }
+
+    .product-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .product-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--terracotta);
+      font-weight: 700;
+    }
+
+    .product-price .currency {
+      font-size: 0.9rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--clay);
+    }
+
+    .add-btn {
+      background: var(--deep-brown);
+      color: var(--cream);
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-transform: uppercase;
+    }
+
+    .add-btn:hover { background: var(--terracotta); }
+
+    /* ── WHY US ── */
+    .why-section {
+      background: var(--deep-brown);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .why-section::before {
+      content: '';
+      position: absolute;
+      top: -50%; right: -10%;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212,168,67,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      align-items: center;
+    }
+
+    .why-content .section-tag { color: var(--gold); }
+
+    .why-content .section-title {
+      color: var(--cream);
+      text-align: left;
+      margin-bottom: 0;
+    }
+
+    .why-features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .feature {
+      padding: 1.8rem;
+      border: 1px solid rgba(212,168,67,0.15);
+      background: rgba(212,168,67,0.03);
+      transition: all 0.3s;
+    }
+
+    .feature:hover {
+      border-color: rgba(212,168,67,0.4);
+      background: rgba(212,168,67,0.07);
+    }
+
+    .feature-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+
+    .feature-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--cream);
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-desc {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: rgba(245,240,232,0.55);
+      font-weight: 300;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .testimonial {
+      background: var(--warm-white);
+      border: 1px solid rgba(180,130,80,0.12);
+      padding: 2.5rem;
+      position: relative;
+    }
+
+    .testimonial::before {
+      content: '"';
+      position: absolute;
+      top: 1rem; left: 1.5rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 5rem;
+      color: rgba(180,130,80,0.12);
+      line-height: 1;
+    }
+
+    .testimonial-text {
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--mid-brown);
+      font-style: italic;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .author-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--deep-brown);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--deep-brown);
+    }
+
+    .author-loc {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--clay);
+      letter-spacing: 0.1em;
+    }
+
+    .stars { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.8rem; }
+
+    /* ── NEWSLETTER ── */
+    .newsletter-section {
+      background: var(--terracotta);
+      padding: 5rem 3rem;
+      text-align: center;
+    }
+
+    .newsletter-section .section-title { color: var(--cream); margin-bottom: 1rem; }
+
+    .newsletter-desc {
+      font-size: 1.1rem;
+      color: rgba(245,240,232,0.8);
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .newsletter-form {
+      display: flex;
+      max-width: 480px;
+      margin: 0 auto;
+      gap: 0;
+    }
+
+    .newsletter-form input {
+      flex: 1;
+      padding: 1rem 1.5rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      border: none;
+      background: rgba(255,255,255,0.15);
+      color: var(--cream);
+      outline: none;
+    }
+
+    .newsletter-form input::placeholder { color: rgba(245,240,232,0.5); }
+
+    .newsletter-form button {
+      padding: 1rem 2rem;
+      background: var(--deep-brown);
+      color: var(--cream);
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .newsletter-form button:hover { background: #1a0f07; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #1a0f07;
+      padding: 4rem 3rem 2rem;
+      color: rgba(245,240,232,0.6);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3rem;
+      max-width: 1200px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .footer-brand .nav-logo { color: var(--cream); margin-bottom: 1rem; }
+
+    .footer-desc {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      font-weight: 300;
+      max-width: 260px;
+    }
+
+    .footer-col h4 {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.2rem;
+    }
+
+    .footer-col ul { list-style: none; }
+
+    .footer-col ul li {
+      margin-bottom: 0.7rem;
+    }
+
+    .footer-col ul li a {
+      font-size: 0.9rem;
+      color: rgba(245,240,232,0.5);
+      text-decoration: none;
+      font-weight: 300;
+      transition: color 0.2s;
+    }
+
+    .footer-col ul li a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(245,240,232,0.08);
+      padding-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── CART SIDEBAR ── */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(44,26,14,0.5);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+
+    .cart-sidebar {
+      position: fixed;
+      top: 0; right: -420px;
+      width: 400px;
+      height: 100vh;
+      background: var(--warm-white);
+      z-index: 201;
+      transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cart-sidebar.open { right: 0; }
+
+    .cart-header {
+      padding: 1.8rem;
+      border-bottom: 1px solid rgba(180,130,80,0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--deep-brown);
+    }
+
+    .cart-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--mid-brown);
+      line-height: 1;
+      padding: 0.2rem;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(180,130,80,0.1);
+      align-items: center;
+    }
+
+    .cart-item-icon { font-size: 2.5rem; }
+
+    .cart-item-info { flex: 1; }
+
+    .cart-item-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--deep-brown);
+      margin-bottom: 0.3rem;
+    }
+
+    .cart-item-price {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--terracotta);
+    }
+
+    .cart-item-remove {
+      background: none;
+      border: none;
+      color: var(--clay);
+      cursor: pointer;
+      font-size: 1.1rem;
+      padding: 0.2rem;
+    }
+
+    .cart-empty {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--mid-brown);
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    .cart-footer {
+      padding: 1.5rem;
+      border-top: 1px solid rgba(180,130,80,0.15);
+    }
+
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .cart-total-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mid-brown);
+    }
+
+    .cart-total-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--deep-brown);
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--terracotta);
+      color: white;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .checkout-btn:hover { background: var(--deep-brown); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 2rem; right: 2rem;
+      background: var(--deep-brown);
+      color: var(--cream);
+      padding: 1rem 1.8rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      z-index: 300;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── MOBILE ── */
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: var(--cream);
+      border-top: 1px solid rgba(180,130,80,0.15);
+      position: fixed;
+      top: 70px; left: 0; right: 0;
+      z-index: 99;
+    }
+
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--mid-brown);
+      text-decoration: none;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(180,130,80,0.1);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeInLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-18px) rotate(2deg); }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.7s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-visual { height: 50vh; }
+      .why-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .section { padding: 5rem 1.5rem; }
+      .hero-content { padding: 3rem 1.5rem; margin: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .why-features { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .cart-sidebar { width: 100%; right: -100%; }
+      .cart-sidebar.open { right: 0; }
+      .newsletter-form { flex-direction: column; }
+      .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <span class="pigeon-icon">🕊️</span>
+    Teranga Pigeon
+  </a>
+  <ul class="nav-links">
+    <li><a href="#categories">Races</a></li>
+    <li><a href="#produits">Boutique</a></li>
+    <li><a href="#pourquoi">À Propos</a></li>
+    <li><a href="#temoignages">Avis</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒 Panier
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <div class="hamburger" onclick="toggleMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#categories" onclick="toggleMenu()">Races</a>
+  <a href="#produits" onclick="toggleMenu()">Boutique</a>
+  <a href="#pourquoi" onclick="toggleMenu()">À Propos</a>
+  <a href="#temoignages" onclick="toggleMenu()">Avis</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Bienvenue dans votre boutique Teranga Pigeon</div>
+    <h1 class="hero-title">
+      Les plus beaux<br>
+      <em>pigeons</em><br>
+      du monde
+    </h1>
+    <p class="hero-desc">
+      Découvrez notre sélection exceptionnelle de pigeons de race, d'accessoires d'élevage et d'alimentation haut de gamme. Livraison sécurisée dans toute l'Europe.
+    </p>
+    <div class="hero-ctas">
+      <a href="#produits" class="btn-primary">Explorer la boutique</a>
+      <a href="#categories" class="btn-secondary">Voir les races</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="hero-visual-inner">
+      <div class="hero-badge">✦ Collection Printemps 2026</div>
+      <svg class="pigeon-svg" viewBox="0 0 300 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Body -->
+        <ellipse cx="150" cy="160" rx="70" ry="50" fill="#c8b89a" opacity="0.9"/>
+        <!-- Wing left -->
+        <path d="M80 150 Q30 100 20 60 Q60 90 100 140 Z" fill="#a09070" opacity="0.85"/>
+        <!-- Wing right -->
+        <path d="M220 150 Q270 100 280 60 Q240 90 200 140 Z" fill="#a09070" opacity="0.85"/>
+        <!-- Tail -->
+        <path d="M100 195 Q150 230 200 195 Q175 240 150 245 Q125 240 100 195Z" fill="#8a7860"/>
+        <!-- Head -->
+        <circle cx="195" cy="120" r="32" fill="#c8b89a"/>
+        <!-- Neck -->
+        <path d="M165 145 Q180 125 195 120 Q185 150 175 158 Z" fill="#c8b89a"/>
+        <!-- Beak -->
+        <path d="M225 116 L242 120 L225 124 Z" fill="#d4a843"/>
+        <!-- Eye -->
+        <circle cx="208" cy="114" r="6" fill="#2c1a0e"/>
+        <circle cx="210" cy="112" r="2" fill="white"/>
+        <!-- Cere -->
+        <ellipse cx="230" cy="119" rx="8" ry="4" fill="#e8d0b0" opacity="0.7"/>
+        <!-- Feet -->
+        <line x1="140" y1="205" x2="130" y2="230" stroke="#d4a843" stroke-width="3" stroke-linecap="round"/>
+        <line x1="160" y1="205" x2="170" y2="230" stroke="#d4a843" stroke-width="3" stroke-linecap="round"/>
+        <line x1="130" y1="230" x2="115" y2="235" stroke="#d4a843" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="130" y1="230" x2="125" y2="245" stroke="#d4a843" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="130" y1="230" x2="140" y2="245" stroke="#d4a843" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="170" y1="230" x2="185" y2="235" stroke="#d4a843" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="170" y1="230" x2="175" y2="245" stroke="#d4a843" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="170" y1="230" x2="160" y2="245" stroke="#d4a843" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Iridescent neck patch -->
+        <ellipse cx="185" cy="138" rx="18" ry="12" fill="#7a8c6e" opacity="0.45"/>
+        <ellipse cx="185" cy="138" rx="12" ry="8" fill="#d4a843" opacity="0.25"/>
+      </svg>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-num">250+</span>
+          <span class="stat-label">Races disponibles</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">15k</span>
+          <span class="stat-label">Clients satisfaits</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num">48h</span>
+          <span class="stat-label">Livraison express</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item">Pigeon Voyageur</span>
+    <span class="marquee-item">Pigeon Texan</span>
+    <span class="marquee-item">Pigeon Manteau</span>
+    <span class="marquee-item">Pigeon Mondain Opal</span>
+    <span class="marquee-item">Mondain Géant</span>
+    <span class="marquee-item">Tumbler</span>
+    <span class="marquee-item">Carneau</span>
+    <span class="marquee-item">King Blanc</span>
+    <span class="marquee-item">Pigeon Voyageur</span>
+    <span class="marquee-item">Nicobar Huppé</span>
+    <span class="marquee-item">Pigeon Fantail</span>
+    <span class="marquee-item">Jacobin</span>
+    <span class="marquee-item">Mondain Géant</span>
+    <span class="marquee-item">Tumbler</span>
+    <span class="marquee-item">Carneau</span>
+    <span class="marquee-item">King Blanc</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+  <div class="section-header reveal">
+    <div class="section-tag">Parcourir par catégorie</div>
+    <h2 class="section-title">Trouvez votre <em>race idéale</em></h2>
+  </div>
+  <div class="categories-grid">
+    <div class="category-card reveal" onclick="filterProducts('voyageur')">
+      <span class="category-icon">✈️</span>
+      <div class="category-name">Voyageurs</div>
+      <div class="category-count">32 races</div>
+    </div>
+    <div class="category-card reveal" onclick="filterProducts('ornement')">
+      <span class="category-icon">👑</span>
+      <div class="category-name">Ornement</div>
+      <div class="category-count">48 races</div>
+    </div>
+    <div class="category-card reveal" onclick="filterProducts('chair')">
+      <span class="category-icon">🍽️</span>
+      <div class="category-name">Chair</div>
+      <div class="category-count">18 races</div>
+    </div>
+    <div class="category-card reveal" onclick="filterProducts('acrobate')">
+      <span class="category-icon">🎪</span>
+      <div class="category-name">Acrobates</div>
+      <div class="category-count">24 races</div>
+    </div>
+    <div class="category-card reveal" onclick="filterProducts('accessoire')">
+      <span class="category-icon">🧰</span>
+      <div class="category-name">Accessoires</div>
+      <div class="category-count">120 articles</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section products-section" id="produits">
+  <div class="section-header reveal">
+    <div class="section-tag">Sélection du moment</div>
+    <h2 class="section-title">Notre <em>boutique</em></h2>
+  </div>
+
+  <div class="products-filters reveal">
+    <button class="filter-btn active" onclick="setFilter(this,'tous')">Tous</button>
+    <button class="filter-btn" onclick="setFilter(this,'voyageur')">Voyageurs</button>
+    <button class="filter-btn" onclick="setFilter(this,'ornement')">Ornement</button>
+    <button class="filter-btn" onclick="setFilter(this,'accessoire')">Accessoires</button>
+    <button class="filter-btn" onclick="setFilter(this,'nourriture')">Nourriture</button>
+  </div>
+
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- WHY US -->
+<section class="section why-section" id="pourquoi">
+  <div class="why-grid">
+    <div class="why-content reveal">
+      <div class="section-tag">Pourquoi nous choisir</div>
+      <h2 class="section-title">L'excellence au service<br><em>de votre passion</em></h2>
+    </div>
+    <div class="why-features">
+      <div class="feature reveal">
+        <span class="feature-icon">🏅</span>
+        <div class="feature-name">Qualité Garantie</div>
+        <p class="feature-desc">Chaque animal est certifié et vacciné par nos vétérinaires agréés.</p>
+      </div>
+      <div class="feature reveal">
+        <span class="feature-icon">🚚</span>
+        <div class="feature-name">Livraison Sécurisée</div>
+        <p class="feature-desc">Transport spécialisé avec suivi en temps réel pour vos pigeons.</p>
+      </div>
+      <div class="feature reveal">
+        <span class="feature-icon">📞</span>
+        <div class="feature-name">Conseil Expert</div>
+        <p class="feature-desc">Notre équipe de passionnés répond à toutes vos questions 7j/7.</p>
+      </div>
+      <div class="feature reveal">
+        <span class="feature-icon">🔄</span>
+        <div class="feature-name">Retour 30 Jours</div>
+        <p class="feature-desc">Satisfait ou remboursé sous 30 jours pour les accessoires.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section" id="temoignages">
+  <div class="section-header reveal">
+    <div class="section-tag">Ce qu'ils disent</div>
+    <h2 class="section-title">Témoignages <em>d'éleveurs</em></h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">Une boutique exceptionnelle. Mes pigeons voyageurs sont arrivés en parfaite santé, bien nourris et reposés. Service impeccable du début à la fin.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">🧑</div>
+        <div>
+          <div class="author-name">Aoudy Faye</div>
+          <div class="author-loc">Rufisque, Senegal</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">J'élève des Texan depuis 15 ans et c'est la première fois que je trouve des spécimens de cette qualité. Les conseils de l'équipe sont précieux.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">👩</div>
+        <div>
+          <div class="author-name">Sophie </div>
+          <div class="author-loc">Rufisque, Dakar</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial reveal">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">Les accessoires sont d'une qualité remarquable. Le pigeonnier que j'ai commandé est magnifique et robuste. Je recommande vivement à tous les passionnés.</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">🧔</div>
+        <div>
+          <div class="author-name">Adama sene</div>
+          <div class="author-loc">Diourbel, Senegal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section" id="contact">
+  <div class="section-title reveal" style="color:var(--cream);margin-bottom:1rem;">Restez informé de nos <em style="color:rgba(245,240,232,0.7)">nouvelles races</em></div>
+  <p class="newsletter-desc reveal">Recevez nos offres exclusives et les arrivages de nouvelles races directement dans votre boîte mail.</p>
+  <div class="newsletter-form reveal">
+    <input type="email" placeholder="votre@email.com" id="emailInput"/>
+    <button onclick="subscribeNewsletter()">S'abonner</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">🕊️ La Teranga</a>
+      <p class="footer-desc">Votre référence en élevage et commerce de pigeons de qualité depuis 1978. Passion, expertise et amour des oiseaux.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Boutique</h4>
+      <ul>
+        <li><a href="#">Pigeons vivants</a></li>
+        <li><a href="#">Accessoires</a></li>
+        <li><a href="#">Nourriture</a></li>
+        <li><a href="#">Pigeonniers</a></li>
+        <li><a href="#">Médicaments</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Information</h4>
+      <ul>
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Guides d'élevage</a></li>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Légal</h4>
+      <ul>
+        <li><a href="#">CGV</a></li>
+        <li><a href="#">Confidentialité</a></li>
+        <li><a href="#">Livraison</a></li>
+        <li><a href="#">Retours</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 La Colombière — Tous droits réservés</span>
+    <span>Fait avec ❤️ pour les amoureux des pigeons</span>
+  </div>
+</footer>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <div class="cart-title">Mon Panier 🕊️</div>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">Votre panier est vide.<br>Découvrez nos magnifiques pigeons !</div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-price" id="cartTotal">0 €</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Commander →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toastMsg">✓ Ajouté au panier</span>
+</div>
+
+<script>
+  // ── PRODUCTS DATA ──
+  const products = [
+    { id:1, name:"Pigeon Voyageur Elite", breed:"Racing Homer", price:85, icon:"🕊️", desc:"Champion de distance, génétique éprouvée, idéal pour la compétition.", category:"voyageur", badge:"rare" },
+    { id:2, name:"Jacobin Huppé Blanc", breed:"Jacobin", price:120, icon:"🦢", desc:"Plumage immaculé, huppe impressionnante. Pièce de collection.", category:"ornement", badge:"new" },
+    { id:3, name:"Fantail Indien", breed:"Indian Fantail", price:95, icon:"🦚", desc:"Queue en éventail majestueuse, tempérament docile et affectueux.", category:"ornement", badge:null },
+    { id:4, name:"Mondain Géant Blanc", breed:"Mondain", price:60, icon:"🐦", desc:"Race à viande par excellence, croissance rapide et robuste.", category:"chair", badge:"promo" },
+    { id:5, name:"Pigeonnière Bois Massif", breed:"Accessoire", price:299, icon:"🏠", desc:"Pigeonnière artisanale 8 cases, bois de pin traité, résistant aux intempéries.", category:"accessoire", badge:"new" },
+    { id:6, name:"Mélange Premium Graines", breed:"Nourriture", price:24, icon:"🌾", desc:"Mélange équilibré 10 graines pour pigeons de sport et d'ornement.", category:"nourriture", badge:null },
+    { id:7, name:"Tumbler Birmane", breed:"Burma Tumbler", price:75, icon:"🎪", desc:"Acrobate naturel, spectaculaire en vol. Idéal pour le vol de loisir.", category:"acrobate", badge:null },
+    { id:8, name:"Bague Alu 100 pcs", breed:"Accessoire", price:18, icon:"💍", desc:"Bagues aluminium numérotées, tailles au choix. Certifiées fédération.", category:"accessoire", badge:null },
+    { id:9, name:"Carneau Belge", breed:"Carneau", price:55, icon:"🦜", desc:"Race rustique et productive, excellente mère, plumage roux vif.", category:"chair", badge:null },
+    { id:10, name:"Vitamines & Électrolytes", breed:"Santé", price:16, icon:"💊", desc:"Complément vitaminé pour pigeons de sport, récupération optimale.", category:"nourriture", badge:"promo" },
+    { id:11, name:"Nicobar Huppé", breed:"Nicobar", price:450, icon:"🦋", desc:"Espèce rare aux couleurs métalliques iridescentes. Pièce exceptionnelle.", category:"ornement", badge:"rare" },
+    { id:12, name:"Abreuvoir Automatique", breed:"Accessoire", price:34, icon:"🚰", desc:"Abreuvoir à remplissage auto 5L, hygiénique et facile à nettoyer.", category:"accessoire", badge:null },
+  ];
+
+  let cart = [];
+  let currentFilter = 'tous';
+
+  // ── RENDER PRODUCTS ──
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    const filtered = currentFilter === 'tous' ? products : products.filter(p => p.category === currentFilter);
+    grid.innerHTML = filtered.map(p => `
+      <div class="product-card reveal">
+        ${p.badge ? `<span class="product-badge badge-${p.badge}">${p.badge==='new'?'Nouveau':p.badge==='promo'?'Promo':'Rare'}</span>` : ''}
+        <div class="product-img">${p.icon}</div>
+        <div class="product-info">
+          <div class="product-breed">${p.breed}</div>
+          <div class="product-name">${p.name}</div>
+          <p class="product-desc">${p.desc}</p>
+          <div class="product-footer">
+            <div class="product-price"><span class="currency">€ </span>${p.price}</div>
+            <button class="add-btn" onclick="addToCart(${p.id})">+ Panier</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    observeReveal();
+  }
+
+  // ── FILTER ──
+  function setFilter(btn, filter) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = filter;
+    renderProducts();
+  }
+
+  function filterProducts(cat) {
+    currentFilter = cat;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.toggle('active', b.textContent.toLowerCase().includes(cat) || (cat==='tous' && b.textContent==='Tous'));
+    });
+    renderProducts();
+    document.getElementById('produits').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── CART ──
+  function addToCart(id) {
+    const product = products.find(p => p.id === id);
+    const existing = cart.find(i => i.id === id);
+    if (existing) { existing.qty++; }
+    else { cart.push({ ...product, qty: 1 }); }
+    updateCart();
+    showToast(`🕊️ ${product.name} ajouté !`);
+  }
+
+  function removeFromCart(id) {
+    cart = cart.filter(i => i.id !== id);
+    updateCart();
+  }
+
+  function updateCart() {
+    const count = cart.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('cartCount').textContent = count;
+
+    const itemsEl = document.getElementById('cartItems');
+    const footerEl = document.getElementById('cartFooter');
+
+    if (cart.length === 0) {
+      itemsEl.innerHTML = '<div class="cart-empty">Votre panier est vide.<br>Découvrez nos magnifiques pigeons !</div>';
+      footerEl.style.display = 'none';
+    } else {
+      itemsEl.innerHTML = cart.map(i => `
+        <div class="cart-item">
+          <span class="cart-item-icon">${i.icon}</span>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${i.name}</div>
+            <div class="cart-item-price">${i.price} € × ${i.qty}</div>
+          </div>
+          <button class="cart-item-remove" onclick="removeFromCart(${i.id})">✕</button>
+        </div>
+      `).join('');
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById('cartTotal').textContent = `${total} €`;
+      footerEl.style.display = 'block';
+    }
+  }
+
+  function toggleCart() {
+    document.getElementById('cartSidebar').classList.toggle('open');
+    document.getElementById('cartOverlay').classList.toggle('open');
+  }
+
+  function checkout() {
+    showToast('✅ Commande envoyée ! Merci !');
+    cart = [];
+    updateCart();
+    toggleCart();
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // ── NEWSLETTER ──
+  function subscribeNewsletter() {
+    const val = document.getElementById('emailInput').value;
+    if (!val.includes('@')) { showToast('⚠️ Entrez un email valide'); return; }
+    showToast('✉️ Inscription confirmée !');
+    document.getElementById('emailInput').value = '';
+  }
+
+  // ── SCROLL ──
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // ── MOBILE MENU ──
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  // ── REVEAL ON SCROLL ──
+  function observeReveal() {
+    const els = document.querySelectorAll('.reveal:not(.observed)');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    els.forEach(el => { el.classList.add('observed'); obs.observe(el); });
+  }
+
+  // ── INIT ──
+  renderProducts();
+  observeReveal();
+</script>
+</body>
+</html>
